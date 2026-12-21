@@ -11,9 +11,10 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.9'
+$script:Version = '4.0.0'
 $script:Changelog = @"
-可爱桌面小组件 v3.9 更新公告
+可爱桌面小组件 v4.0.0 更新公告（正式版）
+· 版本号改用正式三段式 X.Y.Z：大改动进 X、新功能进 Y、修小问题进 Z
 · 新增：每次更新后第一次打开，自动弹出更新说明（就是这个）
 · v3.8：背景改成和人生管理空间一样的蓝灰渐变，计时卡浅天蓝到薄荷绿渐变；颜色分类保留（白=日程、黄=建议、红=截止、灰=已过去）
 · v3.7：计时加「取消」按钮，误触可丢弃；计时不到2分钟点结束会先确认
