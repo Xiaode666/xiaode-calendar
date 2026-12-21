@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.3.1'
+$script:Version = '4.3.2'
 $script:Changelog = @"
-可爱桌面小组件 v4.3.1 更新公告
-· 修复：一键更新点了退出却没换上新版的问题
+可爱桌面小组件 v4.3.2 更新公告
+· 去掉打开时的更新公告弹窗，公告只在旁聊发
+· v4.3.1 修复：一键更新点了退出却没换上新版的问题
 · v4.3.0 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
 · v4.2.2 修复：双击打开时弹出黑色终端窗口的问题
 · v4.2.1 修复：更新公告每次打开都弹的问题
@@ -873,9 +874,6 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
 Render
 $window.Add_Loaded({
     if ($script:Settings.mini) { Set-MiniMode $true }
-    if ($script:Settings.lastSeenVersion -ne $script:Version) {
-        [Windows.MessageBox]::Show($script:Changelog, '小组件更新了') | Out-Null
-    }
     if ($script:Settings.PSObject.Properties['lastSeenVersion']) { $script:Settings.lastSeenVersion = $script:Version }
     else { $script:Settings | Add-Member -NotePropertyName lastSeenVersion -NotePropertyValue $script:Version }
     Save-Settings
