@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.1.0'
+$script:Version = '4.1.1'
 $script:Changelog = @"
-可爱桌面小组件 v4.1.0 更新公告
-· 新增迷你模式：点头部「迷你」缩成小条，只留下一下项、计时和同步状态，放旁边不占地方；点「展开」恢复，关掉重开也记得
+可爱桌面小组件 v4.1.1 更新公告
+· 修复：启动时不再弹出黑色 PowerShell 窗口
+· v4.1.0 新增迷你模式：点头部「迷你」缩成小条，只留下一下项、计时和同步状态，放旁边不占地方；点「展开」恢复，关掉重开也记得
 · v4.0.1 修复：更新公告第一次没弹出来的问题
 · v4.0.0 正式版：版本号改用三段式 X.Y.Z：大改动进 X、新功能进 Y、修小问题进 Z
 · 新增：每次更新后第一次打开，自动弹出更新说明（就是这个）
@@ -38,6 +39,11 @@ $script:SmtpPath = Join-Path $script:AppDir 'smtp.json'
 
 $script:Mutex = New-Object Threading.Mutex($false, 'KeaiWidgetSingleInstance')
 if (-not $script:Mutex.WaitOne(0)) { exit 0 }
+try {
+    Add-Type -Name ConsoleWin -Namespace Keai -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);'
+    $consoleHwnd = [Keai.ConsoleWin]::GetConsoleWindow()
+    if ($consoleHwnd -ne [IntPtr]::Zero) { [void][Keai.ConsoleWin]::ShowWindow($consoleHwnd, 0) }
+} catch {}
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
