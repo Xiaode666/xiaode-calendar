@@ -11,7 +11,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.7'
+$script:Version = '3.8'
 $script:VersionUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-version.txt'
 $script:ScriptUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/KeaiWidget.ps1'
 $script:UpdateAvailable = $null
@@ -245,7 +245,13 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 Title="可爱桌面小组件" Width="370" Height="600" MinWidth="310" MinHeight="430"
 WindowStyle="None" AllowsTransparency="True" Background="Transparent"
 ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei UI">
-<Border x:Name="RootBorder" CornerRadius="16" Background="#F7FAFF" BorderBrush="#D5DEEC" BorderThickness="1">
+<Border x:Name="RootBorder" CornerRadius="16" BorderBrush="#CCD5E2" BorderThickness="1">
+<Border.Background>
+<LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+<GradientStop Color="#EEF1F7" Offset="0"/>
+<GradientStop Color="#E3E9F2" Offset="1"/>
+</LinearGradientBrush>
+</Border.Background>
 <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.25"/></Border.Effect>
 <Grid Margin="14,10,14,10">
 <Grid.RowDefinitions>
@@ -255,33 +261,40 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <StackPanel x:Name="Header" Grid.Row="0" Background="Transparent">
 <Grid>
 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<TextBlock Text="可爱 · 今日" FontSize="17" FontWeight="Bold" Foreground="#1F2937" VerticalAlignment="Center"/>
+<TextBlock Text="可爱 · 今日" FontSize="17" FontWeight="Bold" Foreground="#1C1C1E" VerticalAlignment="Center"/>
 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
 <Button x:Name="TopmostBtn" Content="置顶" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="UpdateBtn" Content="⬆ 有新版" Padding="8,3" FontSize="11" Margin="0,0,5,0" Visibility="Collapsed" Background="#FEF3C7"/>
-<Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#2F6FED"/>
+<Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#0066CC"/>
 <Button x:Name="MinBtn" Content="—" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="CloseBtn" Content="✕" Margin="2,0,0,0" Padding="7,2" FontSize="11"/>
 </StackPanel>
 </Grid>
-<TextBlock x:Name="DateText" FontSize="11" Foreground="#6B7280"/>
-<TextBlock x:Name="NextEvent" FontSize="11" Foreground="#2F6FED" Text="" TextTrimming="CharacterEllipsis"/>
+<TextBlock x:Name="DateText" FontSize="11" Foreground="#555B68"/>
+<TextBlock x:Name="NextEvent" FontSize="11" Foreground="#0066CC" Text="" TextTrimming="CharacterEllipsis"/>
 <TextBlock x:Name="SyncState" FontSize="11" FontWeight="Bold" Foreground="#16A34A" Text="● 同步中…"/>
 </StackPanel>
-<Border Grid.Row="1" Margin="0,10,0,0" CornerRadius="12" Background="#EAF1FE" Padding="12,9">
+<Border Grid.Row="1" Margin="0,10,0,0" CornerRadius="12" Padding="12,9">
+<Border.Background>
+<LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+<GradientStop Color="#DBEAFE" Offset="0"/>
+<GradientStop Color="#E0F2FE" Offset="0.52"/>
+<GradientStop Color="#D1FAE5" Offset="1"/>
+</LinearGradientBrush>
+</Border.Background>
 <StackPanel>
 <Grid>
 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<TextBox x:Name="TaskName" FontSize="13" BorderThickness="0" Background="Transparent" Foreground="#1F2937" VerticalAlignment="Center"/>
-<TextBlock x:Name="TimerText" Grid.Column="1" Text="00:00:00" FontSize="20" FontWeight="Bold" Foreground="#2F6FED" VerticalAlignment="Center"/>
+<TextBox x:Name="TaskName" FontSize="13" BorderThickness="0" Background="Transparent" Foreground="#1C1C1E" VerticalAlignment="Center"/>
+<TextBlock x:Name="TimerText" Grid.Column="1" Text="00:00:00" FontSize="20" FontWeight="Bold" Foreground="#0066CC" VerticalAlignment="Center"/>
 </Grid>
 <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
 <Button x:Name="StartBtn" Content="开始" Padding="14,4" Margin="0,0,6,0" FontSize="12"/>
 <Button x:Name="PauseBtn" Content="暂停" Padding="14,4" Margin="0,0,6,0" FontSize="12" IsEnabled="False"/>
 <Button x:Name="FinishBtn" Content="结束并同步" Padding="14,4" FontSize="12" IsEnabled="False"/>
-<Button x:Name="CancelBtn" Content="取消" Padding="10,4" FontSize="12" Margin="6,0,0,0" IsEnabled="False" Foreground="#6B7280"/>
+<Button x:Name="CancelBtn" Content="取消" Padding="10,4" FontSize="12" Margin="6,0,0,0" IsEnabled="False" Foreground="#555B68"/>
 </StackPanel>
-<TextBlock x:Name="TimerStatus" FontSize="11" Foreground="#6B7280" Margin="0,5,0,0" TextWrapping="Wrap"/>
+<TextBlock x:Name="TimerStatus" FontSize="11" Foreground="#555B68" Margin="0,5,0,0" TextWrapping="Wrap"/>
 </StackPanel>
 </Border>
 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,6">
@@ -296,9 +309,9 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <StackPanel>
 <TextBlock x:Name="SyncText" FontSize="10" Foreground="#9CA3AF" TextWrapping="Wrap"/>
 <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-<TextBlock Text="透明度" FontSize="10" Foreground="#6B7280" VerticalAlignment="Center"/>
+<TextBlock Text="透明度" FontSize="10" Foreground="#555B68" VerticalAlignment="Center"/>
 <Slider x:Name="OpacitySlider" Width="80" Minimum="0.55" Maximum="1" Margin="4,0" VerticalAlignment="Center"/>
-<CheckBox x:Name="AutostartBox" Content="开机自启" FontSize="10" Foreground="#6B7280" VerticalAlignment="Center" Margin="6,0,0,0"/>
+<CheckBox x:Name="AutostartBox" Content="开机自启" FontSize="10" Foreground="#555B68" VerticalAlignment="Center" Margin="6,0,0,0"/>
 </StackPanel>
 </StackPanel>
 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
@@ -339,7 +352,7 @@ if ($bold) { $t.FontWeight = 'Bold'}
 return $t
 }
 function New-SectionTitle($text) {
-$t = New-Text $text 12 '#2F6FED' $true
+$t = New-Text $text 12 '#0066CC' $true
 $t.Margin = '0,8,0,4'
 return $t
 }
@@ -362,16 +375,16 @@ $grid = New-Object Windows.Controls.Grid
 $c1 = New-Object Windows.Controls.ColumnDefinition; $c1.Width = '86'
 $c2 = New-Object Windows.Controls.ColumnDefinition; $c2.Width = '*'
 $grid.ColumnDefinitions.Add($c1); $grid.ColumnDefinitions.Add($c2)
-$timeColor = if ($isPast) { '#9CA3AF'} else { '#2F6FED'}
+$timeColor = if ($isPast) { '#9CA3AF'} else { '#0066CC'}
 $time = New-Text (Format-Range $e) 12 $timeColor $true
 [Windows.Controls.Grid]::SetColumn($time, 0); $grid.Children.Add($time) | Out-Null
 $stack = New-Object Windows.Controls.StackPanel
-$titleColor = if ($isPast) { '#9CA3AF'} else { '#1F2937'}
+$titleColor = if ($isPast) { '#9CA3AF'} else { '#1C1C1E'}
 $prefix = ''
 if ($e.Kind -eq 'deadline') { $prefix = '⏰ 截止 · '}
 if ($isNow) { $prefix = '▶ 现在 · ' + $prefix}
 $stack.Children.Add((New-Text ($prefix + $e.Title) 13 $titleColor $isNow)) | Out-Null
-if ($e.Location) { $stack.Children.Add((New-Text $e.Location 11 '#6B7280' $false)) | Out-Null}
+if ($e.Location) { $stack.Children.Add((New-Text $e.Location 11 '#555B68' $false)) | Out-Null}
 [Windows.Controls.Grid]::SetColumn($stack, 1); $grid.Children.Add($stack) | Out-Null
 $border.Child = $grid
 return $border
@@ -380,7 +393,7 @@ function New-TodoRow($key, $label) {
 $cb = New-Object Windows.Controls.CheckBox
 $cb.Margin = '2,0,0,6'; $cb.FontSize = 13
 $cb.IsChecked = [bool]$script:Checked[$key]
-$tb = New-Text $label 13 $(if ($cb.IsChecked) { '#9CA3AF'} else { '#1F2937'}) $false
+$tb = New-Text $label 13 $(if ($cb.IsChecked) { '#9CA3AF'} else { '#1C1C1E'}) $false
 if ($cb.IsChecked) { $tb.TextDecorations = [Windows.TextDecorations]::Strikethrough}
 $cb.Content = $tb
 $cb.Tag = $key
@@ -426,7 +439,7 @@ if (@($script:RemoteTodos).Count -gt 8) {
         $moreBtn.Add_Click({ $script:ShowAllTodos = -not $script:ShowAllTodos; Render })
         $content.Children.Add($moreBtn) | Out-Null
     }
-    if ($todoCount -eq 0) { $content.Children.Add((New-Text '这一周没有截止，待办是空的。' 12 '#6B7280' $false)) | Out-Null}
+    if ($todoCount -eq 0) { $content.Children.Add((New-Text '这一周没有截止，待办是空的。' 12 '#555B68' $false)) | Out-Null}
 $addGrid = New-Object Windows.Controls.Grid
 $ac1 = New-Object Windows.Controls.ColumnDefinition; $ac1.Width = '*'
 $ac2 = New-Object Windows.Controls.ColumnDefinition; $ac2.Width = 'Auto'
@@ -448,7 +461,7 @@ $content.Children.Add($addGrid) | Out-Null
 $content.Children.Add((New-SectionTitle '今日日程')) | Out-Null
 $todayEvents = @($script:Events | Where-Object { $_.Start.Date -eq $today -and $_.Kind -ne 'deadline' -and $_.Title -notlike '*睡眠*' })
 if ($todayEvents.Count -eq 0) {
-$content.Children.Add((New-Text '今天日程是空的，安心自己安排。' 12 '#6B7280' $false)) | Out-Null
+$content.Children.Add((New-Text '今天日程是空的，安心自己安排。' 12 '#555B68' $false)) | Out-Null
 } else {
 foreach ($e in $todayEvents) { $content.Children.Add((New-EventRow $e $now)) | Out-Null}
 }
@@ -635,7 +648,7 @@ $todayTab.Add_Click({ $script:Settings.view = 'today'; Save-Settings; Render})
 $weekTab.Add_Click({ $script:Settings.view = 'week'; Save-Settings; Render})
 function Sync-Now($manual) {
     $syncState.Text = '◐ 同步中…'
-    $syncState.Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#2F6FED')
+    $syncState.Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#0066CC')
     $window.Dispatcher.Invoke([Action]{}, [Windows.Threading.DispatcherPriority]::Render)
     Refresh-Data | Out-Null
     if (@($script:Pending).Count -gt 0) {
