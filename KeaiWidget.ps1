@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.2.2'
+$script:Version = '4.3.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.2.2 更新公告
-· 修复：双击打开时弹出黑色终端窗口的问题
+可爱桌面小组件 v4.3.0 更新公告
+· 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
+· v4.2.2 修复：双击打开时弹出黑色终端窗口的问题
 · v4.2.1 修复：更新公告每次打开都弹的问题
 · v4.2.0 UI 迭代：按钮改圆角半透明、悬停变色；「置顶」挪到底部，标题不再被挤掉
 · v4.1.2 修复：一键更新后旧版退不干净、新版打不开的问题
@@ -314,7 +315,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
 <Button x:Name="UpdateBtn" Content="⬆ 有新版" Padding="8,3" FontSize="11" Margin="0,0,5,0" Visibility="Collapsed" Background="#FEF3C7"/>
 <Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#0066CC"/>
-<Button x:Name="MiniBtn" Content="迷你" Margin="2,0" Padding="7,2" FontSize="11"/>
+<Button x:Name="MiniBtn" Content="⧉" ToolTip="迷你模式" Margin="2,0" Padding="7,2" FontSize="13"/>
 <Button x:Name="MinBtn" Content="—" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="CloseBtn" Content="✕" Margin="2,0,0,0" Padding="7,2" FontSize="11"/>
 </StackPanel>
@@ -359,13 +360,13 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <TextBlock x:Name="SyncText" FontSize="10" Foreground="#9CA3AF" TextWrapping="Wrap"/>
 <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
 <TextBlock Text="透明度" FontSize="10" Foreground="#555B68" VerticalAlignment="Center"/>
-<Slider x:Name="OpacitySlider" Width="80" Minimum="0.55" Maximum="1" Margin="4,0" VerticalAlignment="Center"/>
+<Slider x:Name="OpacitySlider" Width="55" Minimum="0.55" Maximum="1" Margin="4,0" VerticalAlignment="Center"/>
 <Button x:Name="TopmostBtn" Content="置顶" Padding="7,2" FontSize="10" Margin="6,0,0,0" VerticalAlignment="Center"/>
 <CheckBox x:Name="AutostartBox" Content="开机自启" FontSize="10" Foreground="#555B68" VerticalAlignment="Center" Margin="6,0,0,0"/>
 </StackPanel>
 </StackPanel>
 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-<Button x:Name="SmtpBtn" Content="设置自动回传" Padding="8,3" FontSize="11" Margin="0,0,5,0"/>
+<Button x:Name="SmtpBtn" Content="自动回传" Padding="7,3" FontSize="11" Margin="0,0,5,0"/>
 <Button x:Name="OpenLogBtn" Content="记录" Padding="8,3" FontSize="11"/>
 </StackPanel>
 </Grid>
@@ -457,7 +458,13 @@ $script:Checked[$sender.Tag] = [bool]$sender.IsChecked
         Add-Pending "【$verb】$label（$((Get-Date).ToString('yyyy-MM-dd HH:mm')) 在桌面小组件操作）"
 Save-State; Render
 })
-return $cb
+$card = New-Object Windows.Controls.Border
+$card.CornerRadius = 10; $card.Padding = '8,6'; $card.Margin = '0,0,0,6'
+$card.Background = [Windows.Media.BrushConverter]::new().ConvertFromString($(if ($cb.IsChecked) { '#EEF1F7' } else { '#FFFFFF' }))
+$card.BorderBrush = [Windows.Media.BrushConverter]::new().ConvertFromString('#E1E8F2'); $card.BorderThickness = 1
+$cb.Margin = '0'
+$card.Child = $cb
+return $card
 }
 function Render-Today {
 $content.Children.Clear()
@@ -812,11 +819,11 @@ function Set-MiniMode($on) {
         $script:NormalWidth = $window.Width; $script:NormalHeight = $window.Height
         $window.MinWidth = 240; $window.MinHeight = 120
         $window.Width = 280; $window.Height = 168
-        $miniBtn.Content = '展开'
+        $miniBtn.Content = '⧈'; $miniBtn.ToolTip = '展开'
     } else {
         $window.MinWidth = 310; $window.MinHeight = 430
         if ($script:NormalWidth) { $window.Width = $script:NormalWidth; $window.Height = $script:NormalHeight }
-        $miniBtn.Content = '迷你'
+        $miniBtn.Content = '⧉'; $miniBtn.ToolTip = '迷你模式'
     }
     if ($script:Settings.PSObject.Properties['mini']) { $script:Settings.mini = $script:Mini }
     else { $script:Settings | Add-Member -NotePropertyName mini -NotePropertyValue $script:Mini }
