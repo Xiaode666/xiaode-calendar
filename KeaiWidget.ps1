@@ -11,7 +11,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.4'
+$script:Version = '3.5'
 $script:VersionUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-version.txt'
 $script:ScriptUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/KeaiWidget.ps1'
 $script:UpdateAvailable = $null
@@ -252,15 +252,11 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
 <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
 </Grid.RowDefinitions>
-<Grid x:Name="Header" Grid.Row="0" Background="Transparent">
+<StackPanel x:Name="Header" Grid.Row="0" Background="Transparent">
+<Grid>
 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<StackPanel>
-<TextBlock Text="可爱 · 今日" FontSize="17" FontWeight="Bold" Foreground="#1F2937"/>
-<TextBlock x:Name="DateText" FontSize="11" Foreground="#6B7280"/>
-          <TextBlock x:Name="NextEvent" FontSize="11" Foreground="#2F6FED" Text="" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="SyncState" FontSize="11" FontWeight="Bold" Foreground="#16A34A" Text="● 同步中…"/>
-</StackPanel>
-<StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+<TextBlock Text="可爱 · 今日" FontSize="17" FontWeight="Bold" Foreground="#1F2937" VerticalAlignment="Center"/>
+<StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
 <Button x:Name="TopmostBtn" Content="置顶" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="UpdateBtn" Content="⬆ 有新版" Padding="8,3" FontSize="11" Margin="0,0,5,0" Visibility="Collapsed" Background="#FEF3C7"/>
 <Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#2F6FED"/>
@@ -268,6 +264,10 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <Button x:Name="CloseBtn" Content="✕" Margin="2,0,0,0" Padding="7,2" FontSize="11"/>
 </StackPanel>
 </Grid>
+<TextBlock x:Name="DateText" FontSize="11" Foreground="#6B7280"/>
+<TextBlock x:Name="NextEvent" FontSize="11" Foreground="#2F6FED" Text="" TextTrimming="CharacterEllipsis"/>
+<TextBlock x:Name="SyncState" FontSize="11" FontWeight="Bold" Foreground="#16A34A" Text="● 同步中…"/>
+</StackPanel>
 <Border Grid.Row="1" Margin="0,10,0,0" CornerRadius="12" Background="#EAF1FE" Padding="12,9">
 <StackPanel>
 <Grid>
@@ -643,8 +643,8 @@ $updateBtn.Add_Click({
         $updateBtn.Content = '更新中…'; $updateBtn.IsEnabled = $false
         $newScript = Join-Path $script:AppDir 'KeaiWidget-new.ps1'
         Invoke-WebRequest -Uri ($script:ScriptUrl + '?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -UseBasicParsing -TimeoutSec 20 -OutFile $newScript
-        $head = Get-Content -TotalCount 5 $newScript -Raw
-        if ($head -notlike '*KeaiWidget*' -and (Get-Content -Raw $newScript) -notlike '*SyncBtn*') { throw '下载到的文件不对，已取消更新' }
+        $downloaded = Get-Content -Raw $newScript
+        if ($downloaded -notlike '*SyncBtn*' -or $downloaded -notlike '*UpdateBtn*') { throw '下载到的文件不对，已取消更新' }
         $target = $PSCommandPath
         $updater = Join-Path $script:AppDir 'update.ps1'
         @"
