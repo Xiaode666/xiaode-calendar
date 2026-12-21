@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.0.1'
+$script:Version = '4.1.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.0.1 更新公告
-· 修复：更新公告第一次没弹出来的问题，现在更新完打开必弹
+可爱桌面小组件 v4.1.0 更新公告
+· 新增迷你模式：点头部「迷你」缩成小条，只留下一下项、计时和同步状态，放旁边不占地方；点「展开」恢复，关掉重开也记得
+· v4.0.1 修复：更新公告第一次没弹出来的问题
 · v4.0.0 正式版：版本号改用三段式 X.Y.Z：大改动进 X、新功能进 Y、修小问题进 Z
 · 新增：每次更新后第一次打开，自动弹出更新说明（就是这个）
 · v3.8：背景改成和人生管理空间一样的蓝灰渐变，计时卡浅天蓝到薄荷绿渐变；颜色分类保留（白=日程、黄=建议、红=截止、灰=已过去）
@@ -274,6 +275,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <Button x:Name="TopmostBtn" Content="置顶" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="UpdateBtn" Content="⬆ 有新版" Padding="8,3" FontSize="11" Margin="0,0,5,0" Visibility="Collapsed" Background="#FEF3C7"/>
 <Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#0066CC"/>
+<Button x:Name="MiniBtn" Content="迷你" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="MinBtn" Content="—" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="CloseBtn" Content="✕" Margin="2,0,0,0" Padding="7,2" FontSize="11"/>
 </StackPanel>
@@ -282,7 +284,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <TextBlock x:Name="NextEvent" FontSize="11" Foreground="#0066CC" Text="" TextTrimming="CharacterEllipsis"/>
 <TextBlock x:Name="SyncState" FontSize="11" FontWeight="Bold" Foreground="#16A34A" Text="● 同步中…"/>
 </StackPanel>
-<Border Grid.Row="1" Margin="0,10,0,0" CornerRadius="12" Padding="12,9">
+<Border x:Name="TimerCard" Grid.Row="1" Margin="0,10,0,0" CornerRadius="12" Padding="12,9">
 <Border.Background>
 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
 <GradientStop Color="#DBEAFE" Offset="0"/>
@@ -296,7 +298,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <TextBox x:Name="TaskName" FontSize="13" BorderThickness="0" Background="Transparent" Foreground="#1C1C1E" VerticalAlignment="Center"/>
 <TextBlock x:Name="TimerText" Grid.Column="1" Text="00:00:00" FontSize="20" FontWeight="Bold" Foreground="#0066CC" VerticalAlignment="Center"/>
 </Grid>
-<StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+<StackPanel x:Name="TimerButtons" Orientation="Horizontal" Margin="0,7,0,0">
 <Button x:Name="StartBtn" Content="开始" Padding="14,4" Margin="0,0,6,0" FontSize="12"/>
 <Button x:Name="PauseBtn" Content="暂停" Padding="14,4" Margin="0,0,6,0" FontSize="12" IsEnabled="False"/>
 <Button x:Name="FinishBtn" Content="结束并同步" Padding="14,4" FontSize="12" IsEnabled="False"/>
@@ -305,14 +307,14 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <TextBlock x:Name="TimerStatus" FontSize="11" Foreground="#555B68" Margin="0,5,0,0" TextWrapping="Wrap"/>
 </StackPanel>
 </Border>
-<StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,6">
+<StackPanel x:Name="TabsPanel" Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,6">
 <Button x:Name="TodayTab" Content="今日待办+日程" Padding="10,4" Margin="0,0,6,0" FontSize="12"/>
 <Button x:Name="WeekTab" Content="本周日程" Padding="10,4" FontSize="12"/>
 </StackPanel>
-<ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+<ScrollViewer x:Name="ContentScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
 <StackPanel x:Name="ContentPanel"/>
 </ScrollViewer>
-<Grid Grid.Row="4" Margin="0,8,0,0">
+<Grid x:Name="FooterPanel" Grid.Row="4" Margin="0,8,0,0">
 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <StackPanel>
 <TextBlock x:Name="SyncText" FontSize="10" Foreground="#9CA3AF" TextWrapping="Wrap"/>
@@ -339,7 +341,7 @@ $startBtn = Find 'StartBtn'; $pauseBtn = Find 'PauseBtn'; $finishBtn = Find 'Fin
 $content = Find 'ContentPanel'; $syncText = Find 'SyncText'
 $todayTab = Find 'TodayTab'; $weekTab = Find 'WeekTab'
 $topmostBtn = Find 'TopmostBtn'; $opacitySlider = Find 'OpacitySlider'; $autostartBox = Find 'AutostartBox'
-$syncBtn = Find 'SyncBtn'; $syncState = Find 'SyncState'; $smtpBtn = Find 'SmtpBtn'; $nextEvent = Find 'NextEvent'; $updateBtn = Find 'UpdateBtn'
+$syncBtn = Find 'SyncBtn'; $syncState = Find 'SyncState'; $smtpBtn = Find 'SmtpBtn'; $nextEvent = Find 'NextEvent'; $updateBtn = Find 'UpdateBtn'; $miniBtn = Find 'MiniBtn'
 
 $window.Width = [double]$script:Settings.width
 $window.Height = [double]$script:Settings.height
@@ -757,9 +759,32 @@ $lnk.WorkingDirectory = $script:ScriptDir
 $lnk.Save()
 } elseif (Test-Path $startupLnk) { Remove-Item $startupLnk -Force}
 })
+$script:Mini = $false
+$script:NormalWidth = $null; $script:NormalHeight = $null
+function Set-MiniMode($on) {
+    $script:Mini = [bool]$on
+    $vis = if ($on) { 'Collapsed' } else { 'Visible' }
+    foreach ($n in 'TabsPanel','ContentScroll','FooterPanel','TimerButtons','TimerStatus','DateText') {
+        $el = Find $n; if ($el) { $el.Visibility = $vis }
+    }
+    if ($on) {
+        $script:NormalWidth = $window.Width; $script:NormalHeight = $window.Height
+        $window.MinWidth = 240; $window.MinHeight = 120
+        $window.Width = 280; $window.Height = 168
+        $miniBtn.Content = '展开'
+    } else {
+        $window.MinWidth = 310; $window.MinHeight = 430
+        if ($script:NormalWidth) { $window.Width = $script:NormalWidth; $window.Height = $script:NormalHeight }
+        $miniBtn.Content = '迷你'
+    }
+    if ($script:Settings.PSObject.Properties['mini']) { $script:Settings.mini = $script:Mini }
+    else { $script:Settings | Add-Member -NotePropertyName mini -NotePropertyValue $script:Mini }
+    Save-Settings
+}
+$miniBtn.Add_Click({ Set-MiniMode (-not $script:Mini) })
 $window.Add_Closing({
 $script:Settings.left = $window.Left; $script:Settings.top = $window.Top
-$script:Settings.width = $window.Width; $script:Settings.height = $window.Height
+if (-not $script:Mini) { $script:Settings.width = $window.Width; $script:Settings.height = $window.Height }
 Save-Settings
 })
 # auto refresh every 30 minutes
@@ -798,6 +823,7 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
 }
 Render
 $window.Add_Loaded({
+    if ($script:Settings.mini) { Set-MiniMode $true }
     if ($script:Settings.lastSeenVersion -ne $script:Version) {
         [Windows.MessageBox]::Show($script:Changelog, '小组件更新了') | Out-Null
     }
