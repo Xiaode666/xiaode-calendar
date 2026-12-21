@@ -11,7 +11,13 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.8'
+$script:Version = '3.9'
+$script:Changelog = @"
+可爱桌面小组件 v3.9 更新公告
+· 新增：每次更新后第一次打开，自动弹出更新说明（就是这个）
+· v3.8：背景改成和人生管理空间一样的蓝灰渐变，计时卡浅天蓝到薄荷绿渐变；颜色分类保留（白=日程、黄=建议、红=截止、灰=已过去）
+· v3.7：计时加「取消」按钮，误触可丢弃；计时不到2分钟点结束会先确认
+"@
 $script:VersionUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-version.txt'
 $script:ScriptUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/KeaiWidget.ps1'
 $script:UpdateAvailable = $null
@@ -789,6 +795,14 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
     } catch { $script:SavedTimer = $null }
 }
 Render
+$window.Add_Loaded({
+    if ($script:Settings.lastSeenVersion -and $script:Settings.lastSeenVersion -ne $script:Version) {
+        [Windows.MessageBox]::Show($script:Changelog, '小组件更新了') | Out-Null
+    }
+    if ($script:Settings.PSObject.Properties['lastSeenVersion']) { $script:Settings.lastSeenVersion = $script:Version }
+    else { $script:Settings | Add-Member -NotePropertyName lastSeenVersion -NotePropertyValue $script:Version }
+    Save-Settings
+})
 try { $window.ShowDialog() | Out-Null }
 catch {
     $logPath = Join-Path $script:AppDir 'error.log'
