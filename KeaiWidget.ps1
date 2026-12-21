@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.3.4'
+$script:Version = '4.4.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.3.4 更新公告
-· 一键更新测试版：验证更新后自己开新版
+可爱桌面小组件 v4.4.0 更新公告
+· 待办新增明日安排：明天要做的事提前进待办
+· v4.3.4 一键更新测试版
 · v4.3.3 修复：一键更新黑框报错退出的问题
 · v4.3.2 去掉打开时的更新公告弹窗，公告只在旁聊发
 · v4.3.1 修复：一键更新点了退出却没换上新版的问题
@@ -196,6 +197,10 @@ function Refresh-Data {
             if ($st.Date -eq $today) {
                 $todos += @{ Key = "sug|$($s.date)|$($s.title)"; Label = "$($s.start) $($s.title)"; Done = $false }
             }
+        }
+        $tomorrow = $today.AddDays(1)
+        foreach ($ev in @($events | Where-Object { $_.Start.Date -eq $tomorrow -and $_.Kind -eq 'event' -and $_.Title -notlike '*睡眠*' } | Sort-Object Start)) {
+            $todos += @{ Key = "ev|$($ev.Start.ToString('yyyy-MM-dd HH:mm'))|$($ev.Title)"; Label = "明日 $($ev.Start.ToString('HH:mm')) $($ev.Title)"; Done = $false }
         }
         foreach ($dl in @($data.deadlines)) {
             if (-not $dl.dueDate) { continue }
