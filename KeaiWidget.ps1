@@ -11,7 +11,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.3'
+$script:Version = '3.4'
 $script:VersionUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-version.txt'
 $script:ScriptUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/KeaiWidget.ps1'
 $script:UpdateAvailable = $null
@@ -514,7 +514,7 @@ $topmostBtn.Content = if ($window.Topmost) { '置顶✓'} else { '置顶'}
         } catch { $gen = "待办数据生成于 $($script:DataGeneratedAt)" }
     }
     $auto = if (Get-SmtpConfig) { '自动回传已设置' } else { '自动回传未设置（点右下设置）' }
-    $syncText.Text = "$gen · $auto · 每5分钟自动同步"
+    $syncText.Text = "$gen · $auto · 每5分钟自动同步 · v$($script:Version)"
 }
 
 # ---------- timer ----------
