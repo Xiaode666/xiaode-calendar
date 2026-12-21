@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.3.3'
+$script:Version = '4.3.4'
 $script:Changelog = @"
-可爱桌面小组件 v4.3.3 更新公告
-· 修复：一键更新黑框报错退出的问题，换稳妥更新方式
+可爱桌面小组件 v4.3.4 更新公告
+· 一键更新测试版：验证更新后自己开新版
+· v4.3.3 修复：一键更新黑框报错退出的问题
 · v4.3.2 去掉打开时的更新公告弹窗，公告只在旁聊发
 · v4.3.1 修复：一键更新点了退出却没换上新版的问题
 · v4.3.0 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
