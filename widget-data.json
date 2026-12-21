@@ -1,0 +1,230 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-21T13:25:28+08:00",
+ "hash": "08db34511b20e161",
+ "suggestions": [
+  {
+   "date": "2026-12-21",
+   "start": "07:30",
+   "end": "07:55",
+   "title": "🥗 正式控制饮食第1天：早餐+报三餐"
+  },
+  {
+   "date": "2026-12-21",
+   "start": "14:00",
+   "end": "16:30",
+   "title": "📐 数学精讲04补完 + 💻 C语言第1集"
+  },
+  {
+   "date": "2026-12-22",
+   "start": "19:00",
+   "end": "20:30",
+   "title": "✍️ 英语iWrite初稿 + 单词Review"
+  },
+  {
+   "date": "2026-12-23",
+   "start": "09:30",
+   "end": "11:00",
+   "title": "🎤 演讲彩排控时 + iWrite提交检查"
+  },
+  {
+   "date": "2026-12-24",
+   "start": "09:30",
+   "end": "11:30",
+   "title": "🧩 PCB确认提交 + 焊接Word整理"
+  },
+  {
+   "date": "2026-12-25",
+   "start": "09:30",
+   "end": "11:00",
+   "title": "✅ 焊接+Word+PCB提交确认"
+  },
+  {
+   "date": "2026-12-26",
+   "start": "10:30",
+   "end": "12:00",
+   "title": "💐 给又又音乐会送花（中午送到）"
+  },
+  {
+   "date": "2026-12-27",
+   "start": "14:00",
+   "end": "16:00",
+   "title": "📚 期末复习整理 + 数学复盘"
+  }
+ ],
+ "deadlines": [
+  {
+   "title": "蓝牙音箱焊接期末考核（已请假）",
+   "dueDate": "2026-12-22",
+   "dueTime": "13:30",
+   "items": [
+    {
+     "label": "提前到实训室",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "演讲与口才期末考核",
+   "dueDate": "2026-12-23",
+   "dueTime": "14:00",
+   "items": [
+    {
+     "label": "补上组号",
+     "done": true
+    },
+    {
+     "label": "各页内容落到 PPT 并确认",
+     "done": true
+    },
+    {
+     "label": "彩排控时、脱稿练习",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "英语 iWrite",
+   "dueDate": "2026-12-23",
+   "dueTime": null,
+   "items": [
+    {
+     "label": "写完提交",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "高考成绩及录取证明打印交杨柳",
+   "dueDate": "2026-12-23",
+   "dueTime": "13:00",
+   "items": [
+    {
+     "label": "江教智考申请高考成绩录取证明并黑白打印交杨柳",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "PCB 期末考核压缩包",
+   "dueDate": "2026-12-25",
+   "dueTime": null,
+   "items": [
+    {
+     "label": "原理图设计图",
+     "done": true
+    },
+    {
+     "label": "PCB 设计图",
+     "done": true
+    },
+    {
+     "label": "整理文档",
+     "done": false
+    },
+    {
+     "label": "12月24日 07:00 确认提交",
+     "done": false
+    },
+    {
+     "label": "按文档格式命名，打压缩包接龙提交",
+     "done": false
+    },
+    {
+     "label": "按示例整理PCB文件夹并压缩交给程海文",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "焊接期末 + 焊接Word文档",
+   "dueDate": "2026-12-25",
+   "dueTime": null,
+   "items": [
+    {
+     "label": "焊接期末",
+     "done": false
+    },
+    {
+     "label": "焊接Word文档",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "前两个档案材料补交",
+   "dueDate": "2026-12-25",
+   "dueTime": "12:00",
+   "items": [
+    {
+     "label": "跟进档案老师回复，拿到带公章PDF后打印补交",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "给又又音乐会送花",
+   "dueDate": "2026-12-26",
+   "dueTime": "12:00",
+   "items": [
+    {
+     "label": "提前和商家沟通确认",
+     "done": false
+    },
+    {
+     "label": "中午送到",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "跨年演出《升岛2627》",
+   "dueDate": "2026-12-31",
+   "dueTime": null,
+   "items": [
+    {
+     "label": "¥228 学生票已抢到",
+     "done": true
+    },
+    {
+     "label": "出发前确认车票和酒店",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "12月学习：高数到第6讲、C速通看完",
+   "dueDate": "2026-12-31",
+   "dueTime": "23:59",
+   "items": [
+    {
+     "label": "高数到第6讲（第7讲冲刺）",
+     "done": false
+    },
+    {
+     "label": "C语言速通21集看完",
+     "done": false
+    },
+    {
+     "label": "数据结构开篇",
+     "done": false
+    },
+    {
+     "label": "英语暂停Learn，每天Review200（4×50）",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "淘宝买润唇膏",
+   "dueDate": null,
+   "dueTime": null,
+   "items": [
+    {
+     "label": "淘宝挑润唇膏",
+     "done": false
+    }
+   ]
+  }
+ ]
+}
