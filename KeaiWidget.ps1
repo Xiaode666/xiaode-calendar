@@ -11,7 +11,7 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '3.6'
+$script:Version = '3.7'
 $script:VersionUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-version.txt'
 $script:ScriptUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/KeaiWidget.ps1'
 $script:UpdateAvailable = $null
@@ -279,6 +279,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <Button x:Name="StartBtn" Content="开始" Padding="14,4" Margin="0,0,6,0" FontSize="12"/>
 <Button x:Name="PauseBtn" Content="暂停" Padding="14,4" Margin="0,0,6,0" FontSize="12" IsEnabled="False"/>
 <Button x:Name="FinishBtn" Content="结束并同步" Padding="14,4" FontSize="12" IsEnabled="False"/>
+<Button x:Name="CancelBtn" Content="取消" Padding="10,4" FontSize="12" Margin="6,0,0,0" IsEnabled="False" Foreground="#6B7280"/>
 </StackPanel>
 <TextBlock x:Name="TimerStatus" FontSize="11" Foreground="#6B7280" Margin="0,5,0,0" TextWrapping="Wrap"/>
 </StackPanel>
@@ -313,7 +314,7 @@ $window = [Windows.Markup.XamlReader]::Parse($xaml)
 function Find($name) { return $window.FindName($name)}
 $header = Find 'Header'; $dateText = Find 'DateText'; $taskName = Find 'TaskName'
 $timerText = Find 'TimerText'; $timerStatus = Find 'TimerStatus'
-$startBtn = Find 'StartBtn'; $pauseBtn = Find 'PauseBtn'; $finishBtn = Find 'FinishBtn'
+$startBtn = Find 'StartBtn'; $pauseBtn = Find 'PauseBtn'; $finishBtn = Find 'FinishBtn'; $cancelBtn = Find 'CancelBtn'
 $content = Find 'ContentPanel'; $syncText = Find 'SyncText'
 $todayTab = Find 'TodayTab'; $weekTab = Find 'WeekTab'
 $topmostBtn = Find 'TopmostBtn'; $opacitySlider = Find 'OpacitySlider'; $autostartBox = Find 'AutostartBox'
@@ -555,7 +556,7 @@ if (-not $taskName.Text.Trim()) { $taskName.Text = '专注任务'}
 $script:TimerRunning = $true
 $script:TimerStartWall = Get-Date
 if (-not $script:TimerFirstStart) { $script:TimerFirstStart = Get-Date}
-$startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true
+$startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
 $timerStatus.Text = "计时中：$($taskName.Text.Trim())（$($script:TimerFirstStart.ToString('HH:mm')) 开始）"; Save-TimerState
 })
 $pauseBtn.Add_Click({
@@ -568,9 +569,21 @@ $script:TimerStartWall = Get-Date; $script:TimerRunning = $true
 $pauseBtn.Content = '暂停'; $timerStatus.Text = "计时中：$($taskName.Text.Trim())"; Save-TimerState
 }
 })
+$cancelBtn.Add_Click({
+    $ans = [Windows.MessageBox]::Show('取消这次计时？记录会直接丢弃，不同步。', '取消计时', 'YesNo', 'Question')
+    if ($ans -ne 'Yes') { return }
+    $script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:SavedTimer = $null; Save-State
+    $timerText.Text = '00:00:00'
+    $startBtn.IsEnabled = $true; $pauseBtn.IsEnabled = $false; $pauseBtn.Content = '暂停'; $finishBtn.IsEnabled = $false; $cancelBtn.IsEnabled = $false
+    $timerStatus.Text = '已取消这次计时，没有记录。改好任务名，点开始重新计。'
+})
 $finishBtn.Add_Click({
 $end = Get-Date
 $elapsed = Get-Elapsed
+if ($elapsed.TotalMinutes -lt 2) {
+    $ans = [Windows.MessageBox]::Show("才计了 $([int]$elapsed.TotalSeconds) 秒，确定要结束并同步吗？点否可以继续计时，误触的话点取消按钮直接丢弃。", '确认结束', 'YesNo', 'Question')
+    if ($ans -ne 'Yes') { return }
+}
 $name = $taskName.Text.Trim(); if (-not $name) { $name = '专注任务'}
 $start = if ($script:TimerFirstStart) { $script:TimerFirstStart} else { $end - $elapsed}
 $mins = [int][Math]::Round($elapsed.TotalMinutes)
@@ -583,7 +596,7 @@ Save-State
     Add-Pending $msg
 $script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:SavedTimer = $null; Save-State
 $timerText.Text = '00:00:00'
-$startBtn.IsEnabled = $true; $pauseBtn.IsEnabled = $false; $pauseBtn.Content = '暂停'; $finishBtn.IsEnabled = $false
+$startBtn.IsEnabled = $true; $pauseBtn.IsEnabled = $false; $pauseBtn.Content = '暂停'; $finishBtn.IsEnabled = $false; $cancelBtn.IsEnabled = $false
     if (Send-PendingMail) {
         $timerStatus.Text = "完成 $name 约${mins}分钟，已自动回传给可爱，会写进人生管理日程。"
     } else {
@@ -745,7 +758,7 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
         $taskName.Text = $script:SavedTimer.name
         $script:TimerFirstStart = [datetime]::ParseExact($script:SavedTimer.firstStart, 'yyyy-MM-dd HH:mm:ss', $null)
         $script:TimerAccumulated = [TimeSpan]::FromSeconds([int]$script:SavedTimer.accumulatedSec)
-        $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true
+        $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
         if ($script:SavedTimer.running -and $script:SavedTimer.startWall) {
             $wall = [datetime]::ParseExact($script:SavedTimer.startWall, 'yyyy-MM-dd HH:mm:ss', $null)
             $gap = (Get-Date) - $wall
