@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.3.0'
+$script:Version = '4.3.1'
 $script:Changelog = @"
-可爱桌面小组件 v4.3.0 更新公告
-· 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
+可爱桌面小组件 v4.3.1 更新公告
+· 修复：一键更新点了退出却没换上新版的问题
+· v4.3.0 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
 · v4.2.2 修复：双击打开时弹出黑色终端窗口的问题
 · v4.2.1 修复：更新公告每次打开都弹的问题
 · v4.2.0 UI 迭代：按钮改圆角半透明、悬停变色；「置顶」挪到底部，标题不再被挤掉
@@ -728,7 +729,7 @@ $updateBtn.Add_Click({
         Invoke-WebRequest -Uri ($script:ScriptUrl + '?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -UseBasicParsing -TimeoutSec 20 -OutFile $newScript
         $downloaded = Get-Content -Raw $newScript
         if ($downloaded -notlike '*SyncBtn*' -or $downloaded -notlike '*UpdateBtn*') { throw '下载到的文件不对，已取消更新' }
-        $target = $PSCommandPath
+        $target = $script:ScriptPath
         $updater = Join-Path $script:AppDir 'update.ps1'
         @"
 Start-Sleep -Seconds 2
