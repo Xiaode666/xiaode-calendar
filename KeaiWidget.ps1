@@ -11,10 +11,12 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.1.1'
+$script:Version = '4.2.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.1.1 更新公告
-· 修复：启动时不再弹出黑色 PowerShell 窗口
+可爱桌面小组件 v4.2.0 更新公告
+· UI 迭代：按钮改圆角半透明、悬停变色；「置顶」挪到底部，标题不再被挤掉
+· v4.1.2 修复：一键更新后旧版退不干净、新版打不开的问题
+· v4.1.1 修复：启动时不再弹出黑色 PowerShell 窗口
 · v4.1.0 新增迷你模式：点头部「迷你」缩成小条，只留下一下项、计时和同步状态，放旁边不占地方；点「展开」恢复，关掉重开也记得
 · v4.0.1 修复：更新公告第一次没弹出来的问题
 · v4.0.0 正式版：版本号改用三段式 X.Y.Z：大改动进 X、新功能进 Y、修小问题进 Z
@@ -260,6 +262,27 @@ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 Title="可爱桌面小组件" Width="370" Height="600" MinWidth="310" MinHeight="430"
 WindowStyle="None" AllowsTransparency="True" Background="Transparent"
 ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei UI">
+<Window.Resources>
+<Style TargetType="Button">
+<Setter Property="Background" Value="#B3FFFFFF"/>
+<Setter Property="BorderBrush" Value="#CCD5E2"/>
+<Setter Property="BorderThickness" Value="1"/>
+<Setter Property="Foreground" Value="#1C1C1E"/>
+<Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value>
+<ControlTemplate TargetType="Button">
+<Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+</Border>
+<ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E6F0FF"/></Trigger>
+<Trigger Property="IsPressed" Value="True"><Setter TargetName="bd" Property="Background" Value="#CCE0FF"/></Trigger>
+<Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.45"/></Trigger>
+</ControlTemplate.Triggers>
+</ControlTemplate>
+</Setter.Value></Setter>
+</Style>
+</Window.Resources>
 <Border x:Name="RootBorder" CornerRadius="16" BorderBrush="#CCD5E2" BorderThickness="1">
 <Border.Background>
 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -276,9 +299,8 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <StackPanel x:Name="Header" Grid.Row="0" Background="Transparent">
 <Grid>
 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-<TextBlock Text="可爱 · 今日" FontSize="17" FontWeight="Bold" Foreground="#1C1C1E" VerticalAlignment="Center"/>
+<TextBlock Text="可爱 · 今日" FontSize="16" FontWeight="Bold" Foreground="#1C1C1E" VerticalAlignment="Center"/>
 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-<Button x:Name="TopmostBtn" Content="置顶" Margin="2,0" Padding="7,2" FontSize="11"/>
 <Button x:Name="UpdateBtn" Content="⬆ 有新版" Padding="8,3" FontSize="11" Margin="0,0,5,0" Visibility="Collapsed" Background="#FEF3C7"/>
 <Button x:Name="SyncBtn" Content="⟳ 同步" Margin="2,0" Padding="9,2" FontSize="11" FontWeight="Bold" Foreground="#0066CC"/>
 <Button x:Name="MiniBtn" Content="迷你" Margin="2,0" Padding="7,2" FontSize="11"/>
@@ -327,6 +349,7 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
 <TextBlock Text="透明度" FontSize="10" Foreground="#555B68" VerticalAlignment="Center"/>
 <Slider x:Name="OpacitySlider" Width="80" Minimum="0.55" Maximum="1" Margin="4,0" VerticalAlignment="Center"/>
+<Button x:Name="TopmostBtn" Content="置顶" Padding="7,2" FontSize="10" Margin="6,0,0,0" VerticalAlignment="Center"/>
 <CheckBox x:Name="AutostartBox" Content="开机自启" FontSize="10" Foreground="#555B68" VerticalAlignment="Center" Margin="6,0,0,0"/>
 </StackPanel>
 </StackPanel>
@@ -690,12 +713,13 @@ $updateBtn.Add_Click({
         $target = $PSCommandPath
         $updater = Join-Path $script:AppDir 'update.ps1'
         @"
-Start-Sleep -Seconds 1
-Copy-Item -Force '$newScript' '$target'
+Start-Sleep -Seconds 2
+for ($i = 0; $i -lt 10; $i++) { try { Copy-Item -Force '$newScript' '$target' -ErrorAction Stop; break } catch { Start-Sleep -Seconds 1 } }
 Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File','$target'
 "@ | Set-Content -Encoding UTF8 $updater
         Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',$updater
-        $window.Close()
+        try { $script:Mutex.ReleaseMutex() } catch {}
+        [Environment]::Exit(0)
     } catch {
         $updateBtn.IsEnabled = $true; $updateBtn.Content = '⬆ 更新失败，点我重试'
         $timerStatus.Text = "更新失败：$($_.Exception.Message)"
