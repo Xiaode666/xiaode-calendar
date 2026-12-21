@@ -11,10 +11,12 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.2.0'
+$script:Version = '4.2.2'
 $script:Changelog = @"
-可爱桌面小组件 v4.2.0 更新公告
-· UI 迭代：按钮改圆角半透明、悬停变色；「置顶」挪到底部，标题不再被挤掉
+可爱桌面小组件 v4.2.2 更新公告
+· 修复：双击打开时弹出黑色终端窗口的问题
+· v4.2.1 修复：更新公告每次打开都弹的问题
+· v4.2.0 UI 迭代：按钮改圆角半透明、悬停变色；「置顶」挪到底部，标题不再被挤掉
 · v4.1.2 修复：一键更新后旧版退不干净、新版打不开的问题
 · v4.1.1 修复：启动时不再弹出黑色 PowerShell 窗口
 · v4.1.0 新增迷你模式：点头部「迷你」缩成小条，只留下一下项、计时和同步状态，放旁边不占地方；点「展开」恢复，关掉重开也记得
@@ -39,6 +41,15 @@ $script:SeedPath = Join-Path $script:ScriptDir 'data.json'
 $script:DataCachePath = Join-Path $script:AppDir 'cache-widget-data.json'
 $script:SmtpPath = Join-Path $script:AppDir 'smtp.json'
 
+# Relaunch headless so Windows Terminal does not flash a black console window
+if (-not $env:KEAI_HEADLESS) {
+    $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+    if (Test-Path $conhost) {
+        $env:KEAI_HEADLESS = '1'
+        Start-Process $conhost -ArgumentList '--headless','powershell','-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',('"' + $script:ScriptPath + '"') -WindowStyle Hidden
+        exit 0
+    }
+}
 $script:Mutex = New-Object Threading.Mutex($false, 'KeaiWidgetSingleInstance')
 if (-not $script:Mutex.WaitOne(0)) { exit 0 }
 try {
@@ -58,7 +69,7 @@ try { return (Get-Content -Raw -Encoding UTF8 $path | ConvertFrom-Json)} catch {
 }
 return $null
 }
-$script:Settings = @{ left = $null; top = $null; width = 370; height = 600; topmost = $true; opacity = 0.96; view = 'today'}
+$script:Settings = @{ left = $null; top = $null; width = 370; height = 600; topmost = $true; opacity = 0.96; view = 'today'; lastSeenVersion = $null; mini = $false}
 $s = Read-JsonFile $script:SettingsPath
 if ($s) { foreach ($k in @($script:Settings.Keys)) { if ($null -ne $s.$k) { $script:Settings[$k] = $s.$k}}}
 function Save-Settings {
