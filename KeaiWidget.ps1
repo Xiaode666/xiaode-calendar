@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.4.0'
+$script:Version = '4.4.1'
 $script:Changelog = @"
-可爱桌面小组件 v4.4.0 更新公告
-· 待办新增明日安排：明天要做的事提前进待办
+可爱桌面小组件 v4.4.1 更新公告
+· 建议不再进待办，只留在日程里
+· v4.4.0 待办新增明日安排
 · v4.3.4 一键更新测试版
 · v4.3.3 修复：一键更新黑框报错退出的问题
 · v4.3.2 去掉打开时的更新公告弹窗，公告只在旁聊发
@@ -193,9 +194,6 @@ function Refresh-Data {
             if (-not $dup) {
                 $events += [pscustomobject]@{ Start = $st; End = $en; AllDay = $false
                     Title = $s.title; Location = '建议 · 未确认'; Kind = 'suggestion' }
-            }
-            if ($st.Date -eq $today) {
-                $todos += @{ Key = "sug|$($s.date)|$($s.title)"; Label = "$($s.start) $($s.title)"; Done = $false }
             }
         }
         $tomorrow = $today.AddDays(1)
