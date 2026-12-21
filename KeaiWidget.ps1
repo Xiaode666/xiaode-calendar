@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.3.2'
+$script:Version = '4.3.3'
 $script:Changelog = @"
-可爱桌面小组件 v4.3.2 更新公告
-· 去掉打开时的更新公告弹窗，公告只在旁聊发
+可爱桌面小组件 v4.3.3 更新公告
+· 修复：一键更新黑框报错退出的问题，换稳妥更新方式
+· v4.3.2 去掉打开时的更新公告弹窗，公告只在旁聊发
 · v4.3.1 修复：一键更新点了退出却没换上新版的问题
 · v4.3.0 迷你按钮换成小窗图标；待办恢复白色卡片背景；底部不再挤压截断
 · v4.2.2 修复：双击打开时弹出黑色终端窗口的问题
@@ -731,13 +732,14 @@ $updateBtn.Add_Click({
         $downloaded = Get-Content -Raw $newScript
         if ($downloaded -notlike '*SyncBtn*' -or $downloaded -notlike '*UpdateBtn*') { throw '下载到的文件不对，已取消更新' }
         $target = $script:ScriptPath
-        $updater = Join-Path $script:AppDir 'update.ps1'
-        @"
-Start-Sleep -Seconds 2
-for ($i = 0; $i -lt 10; $i++) { try { Copy-Item -Force '$newScript' '$target' -ErrorAction Stop; break } catch { Start-Sleep -Seconds 1 } }
-Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File','$target'
-"@ | Set-Content -Encoding UTF8 $updater
-        Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',$updater
+        $updater = Join-Path $script:AppDir 'update.bat'
+        $bat = "@echo off`r`n" +
+               "timeout /t 2 /nobreak >nul`r`n" +
+               "copy /y `"$newScript`" `"$target`" >nul`r`n" +
+               "set KEAI_HEADLESS=1`r`n" +
+               "start `"`" conhost --headless powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$target`"`r`n"
+        [IO.File]::WriteAllText($updater, $bat, [Text.Encoding]::ASCII)
+        Start-Process $updater -WindowStyle Hidden
         try { $script:Mutex.ReleaseMutex() } catch {}
         [Environment]::Exit(0)
     } catch {
