@@ -1,14 +1,8 @@
 {
  "version": 1,
- "generatedAt": "2026-12-22T10:19:45+08:00",
- "hash": "e425e3775c731de0",
+ "generatedAt": "2026-12-22T12:50:37+08:00",
+ "hash": "7b5032778cdfe736",
  "suggestions": [
-  {
-   "date": "2026-12-22",
-   "start": "11:20",
-   "end": "11:40",
-   "title": "🔤 单词Review200（4×50）"
-  },
   {
    "date": "2026-12-22",
    "start": "17:00",
@@ -20,6 +14,12 @@
    "start": "19:00",
    "end": "20:30",
    "title": "✍️ 英语iWrite初稿 + 单词Review"
+  },
+  {
+   "date": "2026-12-22",
+   "start": "20:30",
+   "end": "21:10",
+   "title": "🔤 单词Review300（今日已103，再197）"
   },
   {
    "date": "2026-12-23",
@@ -214,7 +214,7 @@
      "done": false
     },
     {
-     "label": "英语暂停Learn，每天Review200（4×50）",
+     "label": "英语暂停新学，每天Review300压积压；<200后新学50+Review250",
      "done": false
     }
    ]
