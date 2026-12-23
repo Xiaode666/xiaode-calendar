@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-23T07:20:03+08:00",
- "hash": "0cf159dc5490ae2c",
+ "generatedAt": "2026-12-23T13:20:27+08:00",
+ "hash": "b2a83924c9f0df85",
  "suggestions": [
   {
    "date": "2026-12-23",
@@ -102,7 +102,7 @@
    ]
   },
   {
-   "title": "英语 iWrite",
+   "title": "英语 iWrite（已写完，待确认提交）",
    "dueDate": "2026-12-23",
    "dueTime": null,
    "items": [
@@ -249,5 +249,4 @@
    ]
   }
  ]
- 
 }
