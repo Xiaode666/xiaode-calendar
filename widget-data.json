@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T01:20:41+08:00",
- "hash": "b40e6c966ebcabcb",
+ "generatedAt": "2026-12-24T01:50:51+08:00",
+ "hash": "213f1705dbe40c59",
  "suggestions": [
   {
    "date": "2026-12-24",
@@ -53,37 +53,6 @@
   }
  ],
  "deadlines": [
-  {
-   "title": "PCB 期末考核压缩包",
-   "dueDate": "2026-12-25",
-   "dueTime": null,
-   "items": [
-    {
-     "label": "原理图设计图",
-     "done": true
-    },
-    {
-     "label": "PCB 设计图",
-     "done": true
-    },
-    {
-     "label": "整理文档",
-     "done": false
-    },
-    {
-     "label": "12月24日 07:00 确认提交",
-     "done": false
-    },
-    {
-     "label": "按文档格式命名，打压缩包接龙提交",
-     "done": false
-    },
-    {
-     "label": "按示例整理PCB文件夹并压缩交给程海文",
-     "done": false
-    }
-   ]
-  },
   {
    "title": "焊接期末 + 焊接Word文档",
    "dueDate": "2026-12-25",
