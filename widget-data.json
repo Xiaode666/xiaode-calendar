@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T02:20:15+08:00",
- "hash": "bbd976c8542e9344",
+ "generatedAt": "2026-12-24T02:50:37+08:00",
+ "hash": "8f71ad3c1c8a9469",
  "suggestions": [
   {
    "date": "2026-12-24",
@@ -54,21 +54,6 @@
  ],
  "deadlines": [
   {
-   "title": "焊接期末 + 焊接Word文档",
-   "dueDate": "2026-12-25",
-   "dueTime": null,
-   "items": [
-    {
-     "label": "焊接期末",
-     "done": true
-    },
-    {
-     "label": "焊接Word文档",
-     "done": true
-    }
-   ]
-  },
-  {
    "title": "给又又音乐会送花",
    "dueDate": "2026-12-26",
    "dueTime": "12:00",
@@ -94,6 +79,18 @@
     },
     {
      "label": "出发前确认车票和酒店",
+     "done": false
+    },
+    {
+     "label": "到达酒店入住收拾",
+     "done": false
+    },
+    {
+     "label": "看完演出安全返回酒店",
+     "done": false
+    },
+    {
+     "label": "回程南昌",
      "done": false
     }
    ]
