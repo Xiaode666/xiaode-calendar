@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T00:50:13+08:00",
- "hash": "dc9966c7cf145b3c",
+ "generatedAt": "2026-12-24T01:20:41+08:00",
+ "hash": "b40e6c966ebcabcb",
  "suggestions": [
   {
    "date": "2026-12-24",
@@ -100,17 +100,6 @@
    ]
   },
   {
-   "title": "前两个档案材料补交",
-   "dueDate": "2026-12-25",
-   "dueTime": "12:00",
-   "items": [
-    {
-     "label": "跟进档案老师回复，拿到带公章PDF后打印补交",
-     "done": false
-    }
-   ]
-  },
-  {
    "title": "给又又音乐会送花",
    "dueDate": "2026-12-26",
    "dueTime": "12:00",
@@ -170,6 +159,17 @@
    "items": [
     {
      "label": "淘宝挑润唇膏",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "前两个档案材料补交",
+   "dueDate": null,
+   "dueTime": null,
+   "items": [
+    {
+     "label": "跟进档案老师回复，拿到带公章PDF后打印补交",
      "done": false
     }
    ]
