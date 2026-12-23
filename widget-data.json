@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T01:50:51+08:00",
- "hash": "213f1705dbe40c59",
+ "generatedAt": "2026-12-24T02:20:15+08:00",
+ "hash": "bbd976c8542e9344",
  "suggestions": [
   {
    "date": "2026-12-24",
@@ -64,7 +64,7 @@
     },
     {
      "label": "焊接Word文档",
-     "done": false
+     "done": true
     }
    ]
   },
