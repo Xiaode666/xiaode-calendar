@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T00:20:59+08:00",
- "hash": "8c31ddbe59fcf5fc",
+ "generatedAt": "2026-12-24T00:50:13+08:00",
+ "hash": "dc9966c7cf145b3c",
  "suggestions": [
   {
    "date": "2026-12-24",
@@ -54,17 +54,6 @@
  ],
  "deadlines": [
   {
-   "title": "蓝牙音箱焊接期末考核（已请假）",
-   "dueDate": "2026-12-22",
-   "dueTime": "13:30",
-   "items": [
-    {
-     "label": "提前到实训室",
-     "done": false
-    }
-   ]
-  },
-  {
    "title": "PCB 期末考核压缩包",
    "dueDate": "2026-12-25",
    "dueTime": null,
@@ -102,7 +91,7 @@
    "items": [
     {
      "label": "焊接期末",
-     "done": false
+     "done": true
     },
     {
      "label": "焊接Word文档",
