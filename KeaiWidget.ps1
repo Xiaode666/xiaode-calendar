@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.4.1'
+$script:Version = '4.5.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.4.1 更新公告
-· 建议不再进待办，只留在日程里
+可爱桌面小组件 v4.5.0 更新公告
+· 计时改成分段记录：暂停再继续会记成几段，暂停的空档不算进日程
+· v4.4.1 建议不再进待办，只留在日程里
 · v4.4.0 待办新增明日安排
 · v4.3.4 一键更新测试版
 · v4.3.3 修复：一键更新黑框报错退出的问题
@@ -600,6 +601,12 @@ $script:TimerRunning = $false
 $script:TimerStartWall = $null
 $script:TimerAccumulated = [TimeSpan]::Zero
 $script:TimerFirstStart = $null
+$script:TimerSegments = @()
+function Close-CurrentSegment($segEnd) {
+    if ($script:TimerStartWall -and $segEnd -gt $script:TimerStartWall) {
+        $script:TimerSegments = @($script:TimerSegments) + [pscustomobject]@{ start = $script:TimerStartWall; end = $segEnd }
+    }
+}
 function Get-Elapsed {
 $e = $script:TimerAccumulated
 if ($script:TimerRunning) { $e += (Get-Date) - $script:TimerStartWall}
@@ -613,6 +620,7 @@ function Save-TimerState {
             accumulatedSec = [int]$script:TimerAccumulated.TotalSeconds
             running = [bool]$script:TimerRunning
             startWall = if ($script:TimerStartWall) { $script:TimerStartWall.ToString('yyyy-MM-dd HH:mm:ss') } else { $null }
+            segments = @($script:TimerSegments | ForEach-Object { @{ start = $_.start.ToString('yyyy-MM-dd HH:mm:ss'); end = $_.end.ToString('yyyy-MM-dd HH:mm:ss') } })
         }
     } else { $script:SavedTimer = $null }
     Save-State
@@ -632,15 +640,17 @@ $startBtn.Add_Click({
 if (-not $taskName.Text.Trim()) { $taskName.Text = '专注任务'}
 $script:TimerRunning = $true
 $script:TimerStartWall = Get-Date
-if (-not $script:TimerFirstStart) { $script:TimerFirstStart = Get-Date}
+if (-not $script:TimerFirstStart) { $script:TimerFirstStart = Get-Date; $script:TimerSegments = @() }
 $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
 $timerStatus.Text = "计时中：$($taskName.Text.Trim())（$($script:TimerFirstStart.ToString('HH:mm')) 开始）"; Save-TimerState
 })
 $pauseBtn.Add_Click({
 if ($script:TimerRunning) {
-$script:TimerAccumulated += (Get-Date) - $script:TimerStartWall
-$script:TimerRunning = $false
-$pauseBtn.Content = '继续'; $timerStatus.Text = '已暂停，点继续接着计。'; Save-TimerState
+$pauseAt = Get-Date
+$script:TimerAccumulated += $pauseAt - $script:TimerStartWall
+Close-CurrentSegment $pauseAt
+$script:TimerRunning = $false; $script:TimerStartWall = $null
+$pauseBtn.Content = '继续'; $timerStatus.Text = "已暂停（已记 $(@($script:TimerSegments).Count) 段），点继续接着计，暂停时间不算。"; Save-TimerState
 } else {
 $script:TimerStartWall = Get-Date; $script:TimerRunning = $true
 $pauseBtn.Content = '暂停'; $timerStatus.Text = "计时中：$($taskName.Text.Trim())"; Save-TimerState
@@ -649,7 +659,7 @@ $pauseBtn.Content = '暂停'; $timerStatus.Text = "计时中：$($taskName.Text.
 $cancelBtn.Add_Click({
     $ans = [Windows.MessageBox]::Show('取消这次计时？记录会直接丢弃，不同步。', '取消计时', 'YesNo', 'Question')
     if ($ans -ne 'Yes') { return }
-    $script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:SavedTimer = $null; Save-State
+    $script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:TimerSegments = @(); $script:TimerStartWall = $null; $script:SavedTimer = $null; Save-State
     $timerText.Text = '00:00:00'
     $startBtn.IsEnabled = $true; $pauseBtn.IsEnabled = $false; $pauseBtn.Content = '暂停'; $finishBtn.IsEnabled = $false; $cancelBtn.IsEnabled = $false
     $timerStatus.Text = '已取消这次计时，没有记录。改好任务名，点开始重新计。'
@@ -662,16 +672,35 @@ if ($elapsed.TotalMinutes -lt 2) {
     if ($ans -ne 'Yes') { return }
 }
 $name = $taskName.Text.Trim(); if (-not $name) { $name = '专注任务'}
-$start = if ($script:TimerFirstStart) { $script:TimerFirstStart} else { $end - $elapsed}
+if ($script:TimerRunning) { Close-CurrentSegment $end }
+$segments = @($script:TimerSegments)
+if ($segments.Count -eq 0) {
+    # Old saved state without segments: approximate one segment from first start.
+    $fbStart = if ($script:TimerFirstStart) { $script:TimerFirstStart } else { $end - $elapsed }
+    $segments = @([pscustomobject]@{ start = $fbStart; end = $fbStart + $elapsed })
+}
 $mins = [int][Math]::Round($elapsed.TotalMinutes)
-$msg = "$($start.ToString('yyyy-MM-dd HH:mm'))–$($end.ToString('HH:mm')) $name（约${mins}分钟），请记入人生管理日程。"
-$script:TimerLog = @($script:TimerLog) + [pscustomobject]@{
-date = $start.ToString('yyyy-MM-dd'); start = $start.ToString('HH:mm')
-end = $end.ToString('HH:mm'); minutes = $mins; title = $name
+if ($segments.Count -eq 1) {
+    $seg = $segments[0]
+    $msg = "$($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('HH:mm')) $name（约${mins}分钟），请记入人生管理日程。"
+} else {
+    $lines = @("【分段计时】$name 共$($segments.Count)段，合计约${mins}分钟，请逐段记入人生管理日程，段与段之间的暂停空档不要记：")
+    for ($i = 0; $i -lt $segments.Count; $i++) {
+        $seg = $segments[$i]
+        $segMins = [int][Math]::Round(($seg.end - $seg.start).TotalMinutes)
+        $lines += "第$($i + 1)段 $($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('yyyy-MM-dd HH:mm')) $name（约${segMins}分钟）"
+    }
+    $msg = $lines -join "`r`n"
+}
+foreach ($seg in $segments) {
+    $script:TimerLog = @($script:TimerLog) + [pscustomobject]@{
+        date = $seg.start.ToString('yyyy-MM-dd'); start = $seg.start.ToString('HH:mm')
+        end = $seg.end.ToString('HH:mm'); minutes = [int][Math]::Round(($seg.end - $seg.start).TotalMinutes); title = $name
+    }
 }
 Save-State
     Add-Pending $msg
-$script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:SavedTimer = $null; Save-State
+$script:TimerRunning = $false; $script:TimerAccumulated = [TimeSpan]::Zero; $script:TimerFirstStart = $null; $script:TimerSegments = @(); $script:TimerStartWall = $null; $script:SavedTimer = $null; Save-State
 $timerText.Text = '00:00:00'
 $startBtn.IsEnabled = $true; $pauseBtn.IsEnabled = $false; $pauseBtn.Content = '暂停'; $finishBtn.IsEnabled = $false; $cancelBtn.IsEnabled = $false
     if (Send-PendingMail) {
@@ -860,6 +889,18 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
         $taskName.Text = $script:SavedTimer.name
         $script:TimerFirstStart = [datetime]::ParseExact($script:SavedTimer.firstStart, 'yyyy-MM-dd HH:mm:ss', $null)
         $script:TimerAccumulated = [TimeSpan]::FromSeconds([int]$script:SavedTimer.accumulatedSec)
+        $script:TimerSegments = @()
+        if ($script:SavedTimer.segments) {
+            foreach ($sg in @($script:SavedTimer.segments)) {
+                $script:TimerSegments += [pscustomobject]@{
+                    start = [datetime]::ParseExact($sg.start, 'yyyy-MM-dd HH:mm:ss', $null)
+                    end = [datetime]::ParseExact($sg.end, 'yyyy-MM-dd HH:mm:ss', $null)
+                }
+            }
+        } elseif ($script:TimerAccumulated.TotalSeconds -gt 0) {
+            # Old state had no segments; approximate the already-accumulated part as one segment.
+            $script:TimerSegments = @([pscustomobject]@{ start = $script:TimerFirstStart; end = $script:TimerFirstStart + $script:TimerAccumulated })
+        }
         $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
         if ($script:SavedTimer.running -and $script:SavedTimer.startWall) {
             $wall = [datetime]::ParseExact($script:SavedTimer.startWall, 'yyyy-MM-dd HH:mm:ss', $null)
@@ -868,6 +909,7 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
                 $script:TimerStartWall = $wall; $script:TimerRunning = $true
                 $timerStatus.Text = "已恢复计时：$($taskName.Text)（小组件关掉期间也算上了）"
             } else {
+                $script:TimerStartWall = $null
                 $pauseBtn.Content = '继续'
                 $timerStatus.Text = "已恢复暂停的计时：$($taskName.Text)（间隔太久，关掉期间没算）"
             }
