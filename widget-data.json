@@ -1,14 +1,8 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T06:51:20+08:00",
- "hash": "af2ef09de7e3e8b8",
+ "generatedAt": "2026-12-26T16:36:20+08:00",
+ "hash": "41fde9bf6cd7fdf9",
  "suggestions": [
-  {
-   "date": "2026-12-26",
-   "start": "10:30",
-   "end": "12:00",
-   "title": "💐 给又又音乐会送花（中午送到）"
-  },
   {
    "date": "2026-12-26",
    "start": "13:30",
@@ -47,21 +41,6 @@
   }
  ],
  "deadlines": [
-  {
-   "title": "给又又音乐会送花",
-   "dueDate": "2026-12-26",
-   "dueTime": "12:00",
-   "items": [
-    {
-     "label": "提前和商家沟通确认",
-     "done": true
-    },
-    {
-     "label": "中午送到",
-     "done": false
-    }
-   ]
-  },
   {
    "title": "跨年演出《升岛2627》",
    "dueDate": "2026-12-31",
