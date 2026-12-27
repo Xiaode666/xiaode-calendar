@@ -11,10 +11,11 @@ try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::
 $script:IcsUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/xiaode-calendar.ics'
 $script:DataUrl = 'https://raw.githubusercontent.com/Xiaode666/xiaode-calendar/main/widget-data.json'
 $script:MuseMail = 'yuki-muse-521@muse.ai'
-$script:Version = '4.5.0'
+$script:Version = '4.6.0'
 $script:Changelog = @"
-可爱桌面小组件 v4.5.0 更新公告
-· 计时改成分段记录：暂停再继续会记成几段，暂停的空档不算进日程
+可爱桌面小组件 v4.6.0 更新公告
+· 计时可选颜色：计时卡里点色点选（蓝/绿/紫/橙/红/粉/青/黄/灰，与人生管理同一套），开始前、计时中、暂停时都能改，结束回传会写明颜色，每段都带
+· v4.5.0 计时改成分段记录：暂停再继续会记成几段，暂停的空档不算进日程
 · v4.4.1 建议不再进待办，只留在日程里
 · v4.4.0 待办新增明日安排
 · v4.3.4 一键更新测试版
@@ -77,7 +78,7 @@ try { return (Get-Content -Raw -Encoding UTF8 $path | ConvertFrom-Json)} catch {
 }
 return $null
 }
-$script:Settings = @{ left = $null; top = $null; width = 370; height = 600; topmost = $true; opacity = 0.96; view = 'today'; lastSeenVersion = $null; mini = $false}
+$script:Settings = @{ left = $null; top = $null; width = 370; height = 600; topmost = $true; opacity = 0.96; view = 'today'; lastSeenVersion = $null; mini = $false; timerColor = 'blue'}
 $s = Read-JsonFile $script:SettingsPath
 if ($s) { foreach ($k in @($script:Settings.Keys)) { if ($null -ne $s.$k) { $script:Settings[$k] = $s.$k}}}
 function Save-Settings {
@@ -352,6 +353,11 @@ ResizeMode="CanResizeWithGrip" ShowInTaskbar="True" FontFamily="Microsoft YaHei 
 <Button x:Name="FinishBtn" Content="结束并同步" Padding="14,4" FontSize="12" IsEnabled="False"/>
 <Button x:Name="CancelBtn" Content="取消" Padding="10,4" FontSize="12" Margin="6,0,0,0" IsEnabled="False" Foreground="#555B68"/>
 </StackPanel>
+<StackPanel x:Name="ColorRow" Orientation="Horizontal" Margin="0,7,0,0" VerticalAlignment="Center">
+<TextBlock Text="颜色" FontSize="11" Foreground="#555B68" VerticalAlignment="Center" Margin="0,0,4,0"/>
+<StackPanel x:Name="ColorDots" Orientation="Horizontal" VerticalAlignment="Center"/>
+<TextBlock x:Name="ColorName" FontSize="11" FontWeight="Bold" Foreground="#555B68" VerticalAlignment="Center" Margin="5,0,0,0"/>
+</StackPanel>
 <TextBlock x:Name="TimerStatus" FontSize="11" Foreground="#555B68" Margin="0,5,0,0" TextWrapping="Wrap"/>
 </StackPanel>
 </Border>
@@ -386,6 +392,7 @@ $window = [Windows.Markup.XamlReader]::Parse($xaml)
 function Find($name) { return $window.FindName($name)}
 $header = Find 'Header'; $dateText = Find 'DateText'; $taskName = Find 'TaskName'
 $timerText = Find 'TimerText'; $timerStatus = Find 'TimerStatus'
+$colorRow = Find 'ColorRow'; $colorDots = Find 'ColorDots'; $colorName = Find 'ColorName'
 $startBtn = Find 'StartBtn'; $pauseBtn = Find 'PauseBtn'; $finishBtn = Find 'FinishBtn'; $cancelBtn = Find 'CancelBtn'
 $content = Find 'ContentPanel'; $syncText = Find 'SyncText'
 $todayTab = Find 'TodayTab'; $weekTab = Find 'WeekTab'
@@ -597,6 +604,70 @@ $topmostBtn.Content = if ($window.Topmost) { '置顶✓'} else { '置顶'}
 }
 
 # ---------- timer ----------
+# Color palette shared with 人生管理 (same key / 中文名 / hex). Default blue.
+$script:TimerPalette = @(
+    @{ key = 'blue';   name = '蓝'; hex = '#3B82F6' }
+    @{ key = 'green';  name = '绿'; hex = '#22C55E' }
+    @{ key = 'purple'; name = '紫'; hex = '#8B5CF6' }
+    @{ key = 'orange'; name = '橙'; hex = '#F97316' }
+    @{ key = 'red';    name = '红'; hex = '#EF4444' }
+    @{ key = 'pink';   name = '粉'; hex = '#EC4899' }
+    @{ key = 'teal';   name = '青'; hex = '#14B8A6' }
+    @{ key = 'yellow'; name = '黄'; hex = '#EAB308' }
+    @{ key = 'gray';   name = '灰'; hex = '#6B7280' }
+)
+function Get-TimerColorInfo($key) {
+    foreach ($c in $script:TimerPalette) { if ($c.key -eq $key) { return $c } }
+    return $script:TimerPalette[0]   # unknown / old state without color -> blue
+}
+function Format-TimerColor($key) {
+    $c = Get-TimerColorInfo $key
+    return "$($c.key) $($c.name) $($c.hex)"
+}
+$script:TimerColor = (Get-TimerColorInfo $script:Settings.timerColor).key
+$script:ColorDotEls = @{}
+function Update-ColorUI {
+    $info = Get-TimerColorInfo $script:TimerColor
+    foreach ($k in @($script:ColorDotEls.Keys)) {
+        $dot = $script:ColorDotEls[$k]
+        if ($k -eq $script:TimerColor) {
+            $dot.Stroke = [Windows.Media.BrushConverter]::new().ConvertFromString('#1C1C1E')
+            $dot.StrokeThickness = 2.5
+        } else {
+            $dot.Stroke = [Windows.Media.BrushConverter]::new().ConvertFromString('#FFFFFF')
+            $dot.StrokeThickness = 1
+        }
+    }
+    $colorName.Text = $info.name
+    $timerText.Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString($info.hex)
+}
+function Set-TimerColor($key) {
+    # One color per task: picking before start, while running or while paused
+    # recolors the whole task, including segments already closed by pauses.
+    $script:TimerColor = (Get-TimerColorInfo $key).key
+    foreach ($seg in @($script:TimerSegments)) { $seg.color = $script:TimerColor }
+    $script:Settings.timerColor = $script:TimerColor
+    Save-Settings
+    Update-ColorUI
+    if ($script:TimerFirstStart) { Save-TimerState }
+}
+foreach ($c in $script:TimerPalette) {
+    $dot = New-Object Windows.Shapes.Ellipse
+    $dot.Width = 16; $dot.Height = 16; $dot.Margin = '2,0'
+    $dot.Fill = [Windows.Media.BrushConverter]::new().ConvertFromString($c.hex)
+    $dot.Cursor = 'Hand'; $dot.Tag = $c.key
+    $dot.ToolTip = "$($c.name) $($c.key) $($c.hex)"
+    $dot.Add_MouseLeftButtonDown({
+        param($sender, $e)
+        Set-TimerColor $sender.Tag
+        if ($script:TimerFirstStart) {
+            $timerStatus.Text = "颜色已改成$((Get-TimerColorInfo $script:TimerColor).name)色，整任务每段都按这个颜色回传。"
+        }
+    })
+    $script:ColorDotEls[$c.key] = $dot
+    $colorDots.Children.Add($dot) | Out-Null
+}
+Update-ColorUI
 $script:TimerRunning = $false
 $script:TimerStartWall = $null
 $script:TimerAccumulated = [TimeSpan]::Zero
@@ -604,7 +675,7 @@ $script:TimerFirstStart = $null
 $script:TimerSegments = @()
 function Close-CurrentSegment($segEnd) {
     if ($script:TimerStartWall -and $segEnd -gt $script:TimerStartWall) {
-        $script:TimerSegments = @($script:TimerSegments) + [pscustomobject]@{ start = $script:TimerStartWall; end = $segEnd }
+        $script:TimerSegments = @($script:TimerSegments) + [pscustomobject]@{ start = $script:TimerStartWall; end = $segEnd; color = $script:TimerColor }
     }
 }
 function Get-Elapsed {
@@ -620,7 +691,8 @@ function Save-TimerState {
             accumulatedSec = [int]$script:TimerAccumulated.TotalSeconds
             running = [bool]$script:TimerRunning
             startWall = if ($script:TimerStartWall) { $script:TimerStartWall.ToString('yyyy-MM-dd HH:mm:ss') } else { $null }
-            segments = @($script:TimerSegments | ForEach-Object { @{ start = $_.start.ToString('yyyy-MM-dd HH:mm:ss'); end = $_.end.ToString('yyyy-MM-dd HH:mm:ss') } })
+            color = $script:TimerColor
+            segments = @($script:TimerSegments | ForEach-Object { @{ start = $_.start.ToString('yyyy-MM-dd HH:mm:ss'); end = $_.end.ToString('yyyy-MM-dd HH:mm:ss'); color = if ($_.color) { $_.color } else { $script:TimerColor } } })
         }
     } else { $script:SavedTimer = $null }
     Save-State
@@ -642,7 +714,7 @@ $script:TimerRunning = $true
 $script:TimerStartWall = Get-Date
 if (-not $script:TimerFirstStart) { $script:TimerFirstStart = Get-Date; $script:TimerSegments = @() }
 $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
-$timerStatus.Text = "计时中：$($taskName.Text.Trim())（$($script:TimerFirstStart.ToString('HH:mm')) 开始）"; Save-TimerState
+$timerStatus.Text = "计时中：$($taskName.Text.Trim())（$($script:TimerFirstStart.ToString('HH:mm')) 开始，$((Get-TimerColorInfo $script:TimerColor).name)色）"; Save-TimerState
 })
 $pauseBtn.Add_Click({
 if ($script:TimerRunning) {
@@ -653,7 +725,7 @@ $script:TimerRunning = $false; $script:TimerStartWall = $null
 $pauseBtn.Content = '继续'; $timerStatus.Text = "已暂停（已记 $(@($script:TimerSegments).Count) 段），点继续接着计，暂停时间不算。"; Save-TimerState
 } else {
 $script:TimerStartWall = Get-Date; $script:TimerRunning = $true
-$pauseBtn.Content = '暂停'; $timerStatus.Text = "计时中：$($taskName.Text.Trim())"; Save-TimerState
+$pauseBtn.Content = '暂停'; $timerStatus.Text = "计时中：$($taskName.Text.Trim())（$((Get-TimerColorInfo $script:TimerColor).name)色）"; Save-TimerState
 }
 })
 $cancelBtn.Add_Click({
@@ -677,25 +749,28 @@ $segments = @($script:TimerSegments)
 if ($segments.Count -eq 0) {
     # Old saved state without segments: approximate one segment from first start.
     $fbStart = if ($script:TimerFirstStart) { $script:TimerFirstStart } else { $end - $elapsed }
-    $segments = @([pscustomobject]@{ start = $fbStart; end = $fbStart + $elapsed })
+    $segments = @([pscustomobject]@{ start = $fbStart; end = $fbStart + $elapsed; color = $script:TimerColor })
 }
 $mins = [int][Math]::Round($elapsed.TotalMinutes)
+$colorText = Format-TimerColor $script:TimerColor
 if ($segments.Count -eq 1) {
     $seg = $segments[0]
-    $msg = "$($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('HH:mm')) $name（约${mins}分钟），请记入人生管理日程。"
+    $msg = "$($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('HH:mm')) $name（约${mins}分钟），请记入人生管理日程。`r`n颜色：$colorText"
 } else {
     $lines = @("【分段计时】$name 共$($segments.Count)段，合计约${mins}分钟，请逐段记入人生管理日程，段与段之间的暂停空档不要记：")
+    $lines += "颜色：$colorText（整任务每段同色）"
     for ($i = 0; $i -lt $segments.Count; $i++) {
         $seg = $segments[$i]
         $segMins = [int][Math]::Round(($seg.end - $seg.start).TotalMinutes)
-        $lines += "第$($i + 1)段 $($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('yyyy-MM-dd HH:mm')) $name（约${segMins}分钟）"
+        $segColor = if ($seg.color) { Format-TimerColor $seg.color } else { $colorText }
+        $lines += "第$($i + 1)段 $($seg.start.ToString('yyyy-MM-dd HH:mm'))–$($seg.end.ToString('yyyy-MM-dd HH:mm')) $name（约${segMins}分钟）[颜色：$segColor]"
     }
     $msg = $lines -join "`r`n"
 }
 foreach ($seg in $segments) {
     $script:TimerLog = @($script:TimerLog) + [pscustomobject]@{
         date = $seg.start.ToString('yyyy-MM-dd'); start = $seg.start.ToString('HH:mm')
-        end = $seg.end.ToString('HH:mm'); minutes = [int][Math]::Round(($seg.end - $seg.start).TotalMinutes); title = $name
+        end = $seg.end.ToString('HH:mm'); minutes = [int][Math]::Round(($seg.end - $seg.start).TotalMinutes); title = $name; color = if ($seg.color) { $seg.color } else { $script:TimerColor }
     }
 }
 Save-State
@@ -849,7 +924,7 @@ $script:NormalWidth = $null; $script:NormalHeight = $null
 function Set-MiniMode($on) {
     $script:Mini = [bool]$on
     $vis = if ($on) { 'Collapsed' } else { 'Visible' }
-    foreach ($n in 'TabsPanel','ContentScroll','FooterPanel','TimerButtons','TimerStatus','DateText') {
+    foreach ($n in 'TabsPanel','ContentScroll','FooterPanel','TimerButtons','TimerStatus','DateText','ColorRow') {
         $el = Find $n; if ($el) { $el.Visibility = $vis }
     }
     if ($on) {
@@ -887,6 +962,8 @@ $timerStatus.Text = '改好任务名，点开始计时；结束自动进待回�
 if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
     try {
         $taskName.Text = $script:SavedTimer.name
+        $savedColor = if ($script:SavedTimer.color) { $script:SavedTimer.color } else { 'blue' }
+        $script:TimerColor = (Get-TimerColorInfo $savedColor).key
         $script:TimerFirstStart = [datetime]::ParseExact($script:SavedTimer.firstStart, 'yyyy-MM-dd HH:mm:ss', $null)
         $script:TimerAccumulated = [TimeSpan]::FromSeconds([int]$script:SavedTimer.accumulatedSec)
         $script:TimerSegments = @()
@@ -895,11 +972,12 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
                 $script:TimerSegments += [pscustomobject]@{
                     start = [datetime]::ParseExact($sg.start, 'yyyy-MM-dd HH:mm:ss', $null)
                     end = [datetime]::ParseExact($sg.end, 'yyyy-MM-dd HH:mm:ss', $null)
+                    color = if ($sg.color) { (Get-TimerColorInfo $sg.color).key } else { $script:TimerColor }
                 }
             }
         } elseif ($script:TimerAccumulated.TotalSeconds -gt 0) {
             # Old state had no segments; approximate the already-accumulated part as one segment.
-            $script:TimerSegments = @([pscustomobject]@{ start = $script:TimerFirstStart; end = $script:TimerFirstStart + $script:TimerAccumulated })
+            $script:TimerSegments = @([pscustomobject]@{ start = $script:TimerFirstStart; end = $script:TimerFirstStart + $script:TimerAccumulated; color = $script:TimerColor })
         }
         $startBtn.IsEnabled = $false; $pauseBtn.IsEnabled = $true; $finishBtn.IsEnabled = $true; $cancelBtn.IsEnabled = $true
         if ($script:SavedTimer.running -and $script:SavedTimer.startWall) {
@@ -919,6 +997,7 @@ if ($script:SavedTimer -and $script:SavedTimer.firstStart) {
         }
     } catch { $script:SavedTimer = $null }
 }
+Update-ColorUI
 Render
 $window.Add_Loaded({
     if ($script:Settings.mini) { Set-MiniMode $true }
