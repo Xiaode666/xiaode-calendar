@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-27T19:42:58+00:00",
- "hash": "b45edccef60c8660",
+ "generatedAt": "2026-12-27T19:44:18+00:00",
+ "hash": "ba6423f347e5eb8b",
  "deadlines": [
   {
    "title": "跨年演出《升岛2627》",
@@ -41,6 +41,41 @@
     },
     {
      "label": "C语言第1集学完，示例自己敲并改三处",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "本周目标（12月28日–1月3日）",
+   "dueDate": "2027-01-03",
+   "dueTime": "23:59",
+   "items": [
+    {
+     "label": "英语160题刷完，错题标出并能讲清错因",
+     "done": false
+    },
+    {
+     "label": "SMT重点框架整理一页，合上能复述",
+     "done": false
+    },
+    {
+     "label": "电测重点框架整理一页，合上能复述",
+     "done": false
+    },
+    {
+     "label": "档案材料确认并交掉",
+     "done": false
+    },
+    {
+     "label": "智能制造重点框架整理出来",
+     "done": false
+    },
+    {
+     "label": "跨年行李收好，车票酒店确认一遍",
+     "done": false
+    },
+    {
+     "label": "1月生活费核对、ChatGPT续约定下来、美团还款处理",
      "done": false
     }
    ]
