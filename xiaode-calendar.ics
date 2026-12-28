@@ -706,10 +706,15 @@ DTSTAMP:20261228T114604Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
 SUMMARY:截止：跨年演出《升岛2627》
-DESCRIPTION:岸由升岛CSC跨年烟火，¥228学生票已付；住奥郴友阿店¥116（20:00前免费取消，要非临路房）。免费接驳仅五岭
- 广场、郴州西两点，郴州站后公交去。郴州西专线16:00–23:00约10分钟一班；五岭广场西16:00–22:20约20分钟一班经郴州西。
- 夜间00:30首班回郴州西→五岭广场西，客满即发。免费接驳乘车点五星路福泉路附近；公交接驳点商业大道北侧场地东侧，散场去那里。停车区福泉/
- 五星/石兴路不用管，周边管制。行李加折叠伞、备用袜子、保暖内层（12-31白天小雨、夜里约7.5℃）。
+DESCRIPTION:岸由升岛CSC跨年烟火，¥228学生票已付；住奥郴
+ 友阿店¥116（20:00前免费取消，要非临路房）。免费接驳
+ 仅五岭广场、郴州西两点，郴州站后公交去。郴州西专
+ 线16:00–23:00约10分钟一班；五岭广场西16:00–22:20约20分
+ 钟一班经郴州西。夜间00:30首班回郴州西→五岭广场西，
+ 客满即发。免费接驳乘车点五星路福泉路附近；公交接
+ 驳点商业大道北侧场地东侧，散场去那里。停车区福泉/
+ 五星/石兴路不用管，周边管制。行李加折叠伞、备用袜
+ 子、保暖内层（12-31白天小雨、夜里约7.5℃）。
 END:VEVENT
 BEGIN:VEVENT
 UID:deadline-dl-mxon4ekw-32r2ox@xiaode
@@ -745,7 +750,9 @@ DTSTAMP:20261227T194502Z
 DTSTART;TZID=Asia/Shanghai:20270107T223000
 DTEND;TZID=Asia/Shanghai:20270107T233000
 SUMMARY:🚆 出发去南昌站赶 D328
-DESCRIPTION:22:30出发去南昌站，提前到站候车；D328次日00:16南昌→菏泽，01车厢12号下铺。带身份证、行李，离校关水电阀门。
+DESCRIPTION:22:30出发去南昌站，提前到站候车；D328次日00:16
+ 南昌→菏泽，01车厢12号下铺。带身份证、行李，离校关
+ 水电阀门。
 COLOR:orange
 END:VEVENT
 BEGIN:VEVENT
@@ -754,7 +761,8 @@ DTSTAMP:20261227T194502Z
 DTSTART;TZID=Asia/Shanghai:20270108T001600
 DTEND;TZID=Asia/Shanghai:20270108T072900
 SUMMARY:🚆 D328 南昌→菏泽
-DESCRIPTION:01车厢12号下铺，7时13分，07:29到菏泽。1月7日晚去车站。
+DESCRIPTION:01车厢12号下铺，7时13分，07:29到菏泽。1月7日晚
+ 去车站。
 COLOR:teal
 END:VEVENT
 BEGIN:VEVENT
@@ -770,5 +778,13 @@ DTSTAMP:20261227T195300Z
 DTSTART;VALUE=DATE:20270106
 DTEND;VALUE=DATE:20270107
 SUMMARY:截止：智能制造导论复习
+END:VEVENT
+BEGIN:VEVENT
+UID:event-ev-my77nb8j-9v7h3n@xiaode
+DTSTAMP:20261228T114700Z
+DTSTART;TZID=Asia/Shanghai:20261228T180100
+DTEND;TZID=Asia/Shanghai:20261228T194200
+SUMMARY:吃饭 聊天
+COLOR:green
 END:VEVENT
 END:VCALENDAR
