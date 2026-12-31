@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-28T11:45:03+00:00",
- "hash": "f02ee81fab4918b9",
+ "generatedAt": "2027-01-01T06:52:12+08:00",
+ "hash": "7561c1e01a836547",
  "deadlines": [
   {
    "title": "跨年演出《升岛2627》",
@@ -79,6 +79,61 @@
    "items": [
     {
      "label": "智能制造重点框架整理一页，合上能复述",
+     "done": false
+    }
+   ]
+  },
+  {
+   "title": "1月学习计划定版",
+   "dueDate": "2027-01-31",
+   "dueTime": "23:59",
+   "items": [
+    {
+     "label": "高数第2讲收尾",
+     "done": false
+    },
+    {
+     "label": "高数第3–8讲完",
+     "done": false
+    },
+    {
+     "label": "高数第9讲前3节",
+     "done": false
+    },
+    {
+     "label": "数学每天2.5小时；周日下午+晚上整理笔记错题、不学新课",
+     "done": false
+    },
+    {
+     "label": "C语言0→9章完",
+     "done": false
+    },
+    {
+     "label": "408每天2小时",
+     "done": false
+    },
+    {
+     "label": "单词每天新学100、总≤90分钟",
+     "done": false
+    },
+    {
+     "label": "英语1月只背单词（外刊2月开始）",
+     "done": false
+    },
+    {
+     "label": "体重107.8→105kg",
+     "done": false
+    },
+    {
+     "label": "[2月] 数据结构学完",
+     "done": false
+    },
+    {
+     "label": "[9月] 政治开始",
+     "done": false
+    },
+    {
+     "label": "目标总分355+、按370准备（政治75、英语75、数学120、408 110，京区压分）",
      "done": false
     }
    ]
